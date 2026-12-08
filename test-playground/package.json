@@ -9,8 +9,8 @@
     "lint": "eslint --ext .ts"
   },
   "dependencies": {
-    "@pulumi/aws": "7.52.1",
-    "@pulumi/pulumi": "3.273.0"
+    "@pulumi/aws": "7.55.0",
+    "@pulumi/pulumi": "3.278.0"
   },
   "devDependencies": {
     "@pulumi/eslint-plugin": "0.3.1",
