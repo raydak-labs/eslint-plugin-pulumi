@@ -37,5 +37,17 @@ ruleTester.run("no-output-in-template-literal", noOutputInTemplateLiteral, {
       output: readTestFile("invalid-plain-output-named-import.fixed.ts"),
       errors: [{ messageId: "outputInTemplateLiteral" }],
     },
+    {
+      name: "shadowed pulumi binding (no fix)",
+      code: readTestFile("invalid-shadowed-pulumi.ts"),
+      output: null,
+      errors: [{ messageId: "outputInTemplateLiteral" }],
+    },
+    {
+      name: "without pulumi namespace import (no fix)",
+      code: readTestFile("invalid-without-namespace-import.ts"),
+      output: null,
+      errors: [{ messageId: "outputInTemplateLiteral" }],
+    },
   ],
 });
