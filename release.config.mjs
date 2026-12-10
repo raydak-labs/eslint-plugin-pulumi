@@ -36,10 +36,17 @@ export default {
         },
       },
     ],
+    // both packages are released together with the same version
     [
       "@semantic-release/npm",
       {
         pkgRoot: "eslint-plugin-pulumi",
+      },
+    ],
+    [
+      "@semantic-release/npm",
+      {
+        pkgRoot: "oxlint-plugin-pulumi",
       },
     ],
     "@semantic-release/github",
