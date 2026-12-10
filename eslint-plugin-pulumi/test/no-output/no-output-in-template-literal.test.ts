@@ -49,5 +49,11 @@ ruleTester.run("no-output-in-template-literal", noOutputInTemplateLiteral, {
       output: null,
       errors: [{ messageId: "outputInTemplateLiteral" }],
     },
+    {
+      name: "type-only pulumi namespace import (no fix)",
+      code: readTestFile("invalid-type-only-import.ts"),
+      output: null,
+      errors: [{ messageId: "outputInTemplateLiteral" }],
+    },
   ],
 });

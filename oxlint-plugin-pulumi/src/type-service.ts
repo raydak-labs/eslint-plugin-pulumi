@@ -227,6 +227,12 @@ export function isPulumiNamespaceInScope(
   if (!symbol) {
     return false;
   }
+  // `import type * as pulumi` has no runtime value, so `pulumi.interpolate` can't be used
+  if (
+    (symbol.declarations ?? []).some(ts.isTypeOnlyImportOrExportDeclaration)
+  ) {
+    return false;
+  }
   const target =
     symbol.flags & ts.SymbolFlags.Alias
       ? checker.getAliasedSymbol(symbol)
