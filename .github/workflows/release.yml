@@ -33,8 +33,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Build plugin
-        run: pnpm --filter eslint-plugin-pulumi build
+      - name: Build plugins
+        run: |
+          pnpm --filter eslint-plugin-pulumi build
+          pnpm --filter @raydak/oxlint-plugin-pulumi build
 
       - name: Verify provenance attestations and registry signatures
         # pnpm doesn't support it yet: https://github.com/pnpm/pnpm/issues/7909
