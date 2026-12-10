@@ -1,5 +1,5 @@
 import type { Context, ESTree, Rule, Visitor } from "@oxlint/plugins";
-import { findTsNode, getTypeInfo } from "../type-service.js";
+import { findTsNode, getTypeInfo, isPulumiType } from "../type-service.js";
 
 type TemplateLiteralRuleOptions = {
   description: string;
@@ -54,9 +54,7 @@ export function createTemplateLiteralRule({
             if (!tsNode) {
               return false;
             }
-            const type = checker.getTypeAtLocation(tsNode);
-            const symbol = type.aliasSymbol ?? type.symbol;
-            return symbol?.escapedName === typeName;
+            return isPulumiType(checker.getTypeAtLocation(tsNode), typeName);
           });
 
           if (hasMatchingExpression) {
