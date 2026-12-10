@@ -1,0 +1,111 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+const packageDir = fileURLToPath(new URL("..", import.meta.url));
+const fixturesDir = path.join(packageDir, "test", "fixtures");
+// fix tests work on copies next to the fixtures (same tsconfig and node_modules)
+const tmpDir = path.join(fixturesDir, ".tmp");
+const configFile = path.join(tmpDir, ".oxlintrc.json");
+const oxlintBin = path.join(packageDir, "node_modules", ".bin", "oxlint");
+
+const OUTPUT = "pulumi(no-output-in-template-literal)";
+const OUTPUT_INSTANCE = "pulumi(no-output-instance-in-template-literal)";
+
+type Diagnostic = { code: string; filename: string };
+
+function oxlint(args: string[]): Diagnostic[] {
+  let stdout: string;
+  try {
+    stdout = execFileSync(
+      oxlintBin,
+      ["-c", configFile, "--format", "json", ...args],
+      { cwd: packageDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch (error) {
+    // oxlint exits with 1 when errors are reported
+    stdout = (error as { stdout: string }).stdout;
+  }
+  const { diagnostics } = JSON.parse(stdout) as { diagnostics: Diagnostic[] };
+  return diagnostics.filter((d) => d.code.startsWith("pulumi("));
+}
+
+function lint(fixture: string) {
+  return oxlint([path.join(fixturesDir, fixture)]).map((d) => d.code);
+}
+
+function fix(fixture: string) {
+  const copy = path.join(tmpDir, fixture);
+  fs.copyFileSync(path.join(fixturesDir, fixture), copy);
+  oxlint(["--fix", copy]);
+  return fs.readFileSync(copy, "utf8");
+}
+
+const readFixture = (name: string) =>
+  fs.readFileSync(path.join(fixturesDir, name), "utf8");
+
+beforeAll(() => {
+  fs.mkdirSync(tmpDir, { recursive: true });
+  fs.writeFileSync(
+    configFile,
+    JSON.stringify({
+      jsPlugins: [path.join(packageDir, "dist", "index.js")],
+      rules: {
+        "pulumi/no-output-in-template-literal": "error",
+        "pulumi/no-output-instance-in-template-literal": "error",
+      },
+    }),
+  );
+});
+
+afterAll(() => {
+  fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+describe("valid", () => {
+  it.each(["valid-plain-string.ts", "valid-interpolated.ts"])("%s", (f) => {
+    expect(lint(f)).toEqual([]);
+  });
+});
+
+describe("invalid", () => {
+  it.each([
+    ["invalid-plain-output.ts", OUTPUT],
+    ["invalid-plain-output-named-import.ts", OUTPUT],
+    ["invalid-plain-oi.ts", OUTPUT_INSTANCE],
+    ["invalid-plain-oi-named-import.ts", OUTPUT_INSTANCE],
+    ["invalid-after-unicode.ts", OUTPUT],
+    // TypeScript resolves `Output<number>` to `OutputInstance<number>` (same as in the ESLint plugin)
+    ["invalid-resource-property.ts", OUTPUT_INSTANCE],
+  ])("%s reports %s", (f, code) => {
+    expect(lint(f)).toEqual([code]);
+  });
+
+  it.each([
+    "invalid-plain-output.ts",
+    "invalid-plain-output-named-import.ts",
+    "invalid-plain-oi.ts",
+    "invalid-plain-oi-named-import.ts",
+    "invalid-after-unicode.ts",
+    "invalid-resource-property.ts",
+  ])("%s is fixed", (f) => {
+    expect(fix(f)).toEqual(readFixture(f.replace(/\.ts$/, ".fixed.ts")));
+  });
+});
+
+it("lints a whole directory in one run", () => {
+  const files = oxlint([fixturesDir])
+    .map((d) => path.basename(d.filename))
+    .filter((f) => !f.includes(".fixed."))
+    .sort();
+  expect(files).toEqual([
+    "invalid-after-unicode.ts",
+    "invalid-plain-oi-named-import.ts",
+    "invalid-plain-oi.ts",
+    "invalid-plain-output-named-import.ts",
+    "invalid-plain-output.ts",
+    "invalid-resource-property.ts",
+  ]);
+});

@@ -4,3 +4,4 @@
 dist/
 node_modules/
 
+oxlint-plugin-pulumi/test/fixtures/.tmp/
