@@ -211,3 +211,29 @@ export function isPulumiType(type: ts.Type, typeName: string): boolean {
     PULUMI_PACKAGE_PATH.test(declaration.getSourceFile().fileName),
   );
 }
+
+/**
+ * Whether `pulumi` at the given location refers to the `@pulumi/pulumi` module
+ * (e.g. `import * as pulumi from "@pulumi/pulumi"`), so `pulumi.interpolate` can be used there.
+ */
+export function isPulumiNamespaceInScope(
+  checker: ts.TypeChecker,
+  location: ts.Node,
+): boolean {
+  // the innermost binding wins, so a shadowing local `pulumi` is found first
+  const symbol = checker
+    .getSymbolsInScope(location, ts.SymbolFlags.Value | ts.SymbolFlags.Alias)
+    .find((s) => s.getName() === "pulumi");
+  if (!symbol) {
+    return false;
+  }
+  const target =
+    symbol.flags & ts.SymbolFlags.Alias
+      ? checker.getAliasedSymbol(symbol)
+      : symbol;
+  return (target.declarations ?? []).some(
+    (declaration) =>
+      ts.isSourceFile(declaration) &&
+      PULUMI_PACKAGE_PATH.test(declaration.fileName),
+  );
+}

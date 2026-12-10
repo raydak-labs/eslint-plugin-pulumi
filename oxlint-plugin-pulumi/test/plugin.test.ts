@@ -83,6 +83,8 @@ describe("invalid", () => {
     ["invalid-after-unicode.ts", OUTPUT],
     // TypeScript resolves `Output<number>` to `OutputInstance<number>` (same as in the ESLint plugin)
     ["invalid-resource-property.ts", OUTPUT_INSTANCE],
+    ["invalid-shadowed-pulumi.ts", OUTPUT],
+    ["invalid-without-namespace-import.ts", OUTPUT],
   ])("%s reports %s", (f, code) => {
     expect(lint(f)).toEqual([code]);
   });
@@ -96,6 +98,13 @@ describe("invalid", () => {
     "invalid-resource-property.ts",
   ])("%s is fixed", (f) => {
     expect(fix(f)).toEqual(readFixture(f.replace(/\.ts$/, ".fixed.ts")));
+  });
+
+  it.each([
+    "invalid-shadowed-pulumi.ts",
+    "invalid-without-namespace-import.ts",
+  ])("%s is not fixed because `pulumi` is not the Pulumi import", (f) => {
+    expect(fix(f)).toEqual(readFixture(f));
   });
 });
 
@@ -111,5 +120,7 @@ it("lints a whole directory in one run", () => {
     "invalid-plain-output-named-import.ts",
     "invalid-plain-output.ts",
     "invalid-resource-property.ts",
+    "invalid-shadowed-pulumi.ts",
+    "invalid-without-namespace-import.ts",
   ]);
 });

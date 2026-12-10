@@ -1,5 +1,10 @@
 import type { Context, ESTree, Rule, Visitor } from "@oxlint/plugins";
-import { findTsNode, getTypeInfo, isPulumiType } from "../type-service.js";
+import {
+  findTsNode,
+  getTypeInfo,
+  isPulumiNamespaceInScope,
+  isPulumiType,
+} from "../type-service.js";
 
 type TemplateLiteralRuleOptions = {
   description: string;
@@ -58,14 +63,21 @@ export function createTemplateLiteralRule({
           });
 
           if (hasMatchingExpression) {
+            // only fix if `pulumi` refers to the Pulumi import here (it may be missing or shadowed)
+            const templateNode = findTsNode(sourceFile, ...node.range);
+            const canFix =
+              templateNode !== undefined &&
+              isPulumiNamespaceInScope(checker, templateNode);
             context.report({
               node,
               messageId: typeName,
-              fix: (fixer) =>
-                fixer.replaceText(
-                  node,
-                  `pulumi.interpolate${context.sourceCode.getText(node)}`,
-                ),
+              ...(canFix && {
+                fix: (fixer) =>
+                  fixer.replaceText(
+                    node,
+                    `pulumi.interpolate${context.sourceCode.getText(node)}`,
+                  ),
+              }),
             });
           }
         },

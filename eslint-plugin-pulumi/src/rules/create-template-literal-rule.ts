@@ -1,6 +1,6 @@
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { RuleContext, RuleListener } from "@typescript-eslint/utils/ts-eslint";
-import { isPulumiType } from "../utils.js";
+import { isPulumiNamespaceInScope, isPulumiType } from "../utils.js";
 
 export function createTemplateLiteralRule<TMessageId extends string>(
   context: Readonly<RuleContext<TMessageId, []>>,
@@ -29,15 +29,21 @@ export function createTemplateLiteralRule<TMessageId extends string>(
       });
 
       if (hasOutputExpressions) {
+        // only fix if `pulumi` refers to the Pulumi import here (it may be missing or shadowed)
+        const canFix = isPulumiNamespaceInScope(
+          typeChecker,
+          parserServices.esTreeNodeToTSNodeMap.get(node),
+        );
         context.report({
           node,
           messageId,
-          fix: (fixer) => {
-            return fixer.replaceText(
-              node,
-              `pulumi.interpolate${context.sourceCode.getText(node)}`,
-            );
-          },
+          fix: canFix
+            ? (fixer) =>
+                fixer.replaceText(
+                  node,
+                  `pulumi.interpolate${context.sourceCode.getText(node)}`,
+                )
+            : null,
         });
       }
     },
