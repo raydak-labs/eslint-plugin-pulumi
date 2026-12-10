@@ -65,7 +65,11 @@ afterAll(() => {
 });
 
 describe("valid", () => {
-  it.each(["valid-plain-string.ts", "valid-interpolated.ts"])("%s", (f) => {
+  it.each([
+    "valid-plain-string.ts",
+    "valid-interpolated.ts",
+    "valid-local-types.ts",
+  ])("%s", (f) => {
     expect(lint(f)).toEqual([]);
   });
 });

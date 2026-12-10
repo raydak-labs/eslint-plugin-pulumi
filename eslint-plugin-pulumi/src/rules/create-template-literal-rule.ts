@@ -1,5 +1,6 @@
 import { AST_NODE_TYPES, ESLintUtils } from "@typescript-eslint/utils";
 import { RuleContext, RuleListener } from "@typescript-eslint/utils/ts-eslint";
+import { isPulumiType } from "../utils.js";
 
 export function createTemplateLiteralRule<TMessageId extends string>(
   context: Readonly<RuleContext<TMessageId, []>>,
@@ -24,16 +25,7 @@ export function createTemplateLiteralRule<TMessageId extends string>(
       const hasOutputExpressions = node.expressions.some((expression) => {
         const tsNode = parserServices.esTreeNodeToTSNodeMap.get(expression);
         const tsType = typeChecker.getTypeAtLocation(tsNode);
-        const symbol = tsType.aliasSymbol ?? tsType.symbol;
-        const typeName = symbol?.escapedName;
-
-        // NOTE: think about checking as in https://github.com/typescript-eslint/typescript-eslint/blob/main/packages/eslint-plugin/src/rules/restrict-template-expressions.ts
-        // const constrainedType = parserServices.program
-        //   .getTypeChecker()
-        //   .getBaseConstraintOfType(tsType);
-
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-enum-comparison
-        return typeName === expectedTypeName;
+        return isPulumiType(tsType, expectedTypeName);
       });
 
       if (hasOutputExpressions) {

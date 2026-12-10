@@ -19,6 +19,10 @@ ruleTester.run("no-output-in-template-literal", noOutputInTemplateLiteral, {
       name: "interpolated Output",
       code: readTestFile("valid-interpolated.ts"),
     },
+    {
+      name: "own types with Pulumi's type names",
+      code: readTestFile("valid-local-types.ts"),
+    },
   ],
   invalid: [
     {
