@@ -1,7 +1,7 @@
 # Pulumi Oxlint Plugin
 
 [![npm version](https://img.shields.io/npm/v/@raydak/oxlint-plugin-pulumi)](https://www.npmjs.com/package/@raydak/oxlint-plugin-pulumi)
-[![license](https://img.shields.io/npm/l/@raydak/oxlint-plugin-pulumi)](LICENSE)
+[![license](https://img.shields.io/npm/l/@raydak/oxlint-plugin-pulumi)](../LICENSE)
 
 [Oxlint](https://oxc.rs/docs/guide/usage/linter) JS plugin with the same rules as [`@raydak/eslint-plugin-pulumi`](../eslint-plugin-pulumi/README.md).
 

@@ -1,7 +1,7 @@
 # Pulumi ESLint Plugin
 
 [![npm version](https://img.shields.io/npm/v/@raydak/eslint-plugin-pulumi)](https://www.npmjs.com/package/@raydak/eslint-plugin-pulumi)
-[![license](https://img.shields.io/npm/l/@raydak/eslint-plugin-pulumi)](LICENSE)
+[![license](https://img.shields.io/npm/l/@raydak/eslint-plugin-pulumi)](../LICENSE)
 [![build status](https://github.com/raydak-labs/eslint-plugin-pulumi/actions/workflows/ci.yml/badge.svg)](https://github.com/raydak-labs/eslint-plugin-pulumi/actions)
 
 ESLint plugin for Pulumi projects using TypeScript to enforce best practices and coding standards.
