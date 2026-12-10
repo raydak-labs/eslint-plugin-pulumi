@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["@raydak/oxlint-plugin-pulumi"],
+  "rules": {
+    "pulumi/no-output-in-template-literal": "error",
+    "pulumi/no-output-instance-in-template-literal": "error"
+  }
+}

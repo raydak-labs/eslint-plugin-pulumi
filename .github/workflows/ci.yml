@@ -32,7 +32,20 @@ jobs:
       - name: Build (plugin)
         run: pnpm --filter eslint-plugin-pulumi build
 
+      - name: Lint (oxlint plugin)
+        run: pnpm --filter @raydak/oxlint-plugin-pulumi lint
+
+      - name: Typecheck (oxlint plugin)
+        run: pnpm --filter @raydak/oxlint-plugin-pulumi typecheck
+
+      - name: Test (oxlint plugin)
+        run: pnpm --filter @raydak/oxlint-plugin-pulumi test --run
+
+      - name: Build (oxlint plugin)
+        run: pnpm --filter @raydak/oxlint-plugin-pulumi build
+
       - name: Lint (test-playground)
         # TODO: improve this
         run: |
           pnpm --filter test-playground lint || true
+          pnpm --filter test-playground lint:oxlint || true

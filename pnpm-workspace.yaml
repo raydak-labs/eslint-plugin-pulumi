@@ -1,5 +1,6 @@
 packages:
   - eslint-plugin-pulumi
+  - oxlint-plugin-pulumi
   - test-playground
 
 allowBuilds:

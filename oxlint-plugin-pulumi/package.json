@@ -1,0 +1,60 @@
+{
+  "name": "@raydak/oxlint-plugin-pulumi",
+  "version": "0.0.0-development",
+  "description": "Oxlint JS plugin with useful, type-aware rules for Pulumi code.",
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "lint": "oxlint --deny-warnings --ignore-pattern 'test/fixtures/**' src test",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest"
+  },
+  "author": "raydak",
+  "license": "MIT",
+  "dependencies": {
+    "@oxlint/plugins": "1.97.0"
+  },
+  "peerDependencies": {
+    "oxlint": ">=1.97.0",
+    "typescript": ">=5.0.0"
+  },
+  "devDependencies": {
+    "@pulumi/pulumi": "3.278.0",
+    "@tsconfig/node-lts": "24.0.1",
+    "@types/node": "26.6.11",
+    "oxlint": "1.97.0",
+    "tsdown": "0.23.7",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/raydak-labs/eslint-plugin-pulumi.git",
+    "directory": "oxlint-plugin-pulumi"
+  },
+  "keywords": [
+    "oxlint",
+    "oxlint-plugin",
+    "infrastructure",
+    "lint",
+    "pulumi"
+  ]
+}

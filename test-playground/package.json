@@ -6,7 +6,8 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
-    "lint": "eslint --ext .ts"
+    "lint": "eslint --ext .ts",
+    "lint:oxlint": "oxlint src"
   },
   "dependencies": {
     "@pulumi/aws": "7.55.0",
@@ -15,8 +16,10 @@
   "devDependencies": {
     "@pulumi/eslint-plugin": "0.3.1",
     "@raydak/eslint-plugin-pulumi": "workspace:*",
+    "@raydak/oxlint-plugin-pulumi": "workspace:*",
     "@tsconfig/node-lts": "24.0.1",
     "eslint": "10.16.0",
+    "oxlint": "1.97.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.74.0"
   }
