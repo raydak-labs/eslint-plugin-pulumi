@@ -85,6 +85,7 @@ describe("invalid", () => {
     ["invalid-resource-property.ts", OUTPUT_INSTANCE],
     ["invalid-shadowed-pulumi.ts", OUTPUT],
     ["invalid-without-namespace-import.ts", OUTPUT],
+    ["invalid-type-only-import.ts", OUTPUT],
   ])("%s reports %s", (f, code) => {
     expect(lint(f)).toEqual([code]);
   });
@@ -103,6 +104,7 @@ describe("invalid", () => {
   it.each([
     "invalid-shadowed-pulumi.ts",
     "invalid-without-namespace-import.ts",
+    "invalid-type-only-import.ts",
   ])("%s is not fixed because `pulumi` is not the Pulumi import", (f) => {
     expect(fix(f)).toEqual(readFixture(f));
   });
@@ -121,6 +123,7 @@ it("lints a whole directory in one run", () => {
     "invalid-plain-output.ts",
     "invalid-resource-property.ts",
     "invalid-shadowed-pulumi.ts",
+    "invalid-type-only-import.ts",
     "invalid-without-namespace-import.ts",
   ]);
 });
