@@ -3,6 +3,7 @@
   "extends": "@tsconfig/node-lts/tsconfig.json",
   "include": ["src/", "test/*.ts"],
   "compilerOptions": {
-    "rootDir": "."
+    "rootDir": ".",
+    "strict": true
   }
 }
