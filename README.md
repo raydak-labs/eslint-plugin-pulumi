@@ -1,55 +1,56 @@
+<div align="center">
+
 # Pulumi Lint Plugins
 
-Lint plugins for Pulumi projects using TypeScript to enforce best practices and coding standards.
+**ESLint and Oxlint plugins that catch Pulumi `Output` values in TypeScript template literals.**<br>
+Type-aware rules with an autofix to `pulumi.interpolate`.
 
-| Package                                                  | Linter                               | Directory                                                |
-| -------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- |
-| [`@raydak/eslint-plugin-pulumi`](./eslint-plugin-pulumi) | [ESLint](https://eslint.org)         | [eslint-plugin-pulumi](./eslint-plugin-pulumi/README.md) |
-| [`@raydak/oxlint-plugin-pulumi`](./oxlint-plugin-pulumi) | [Oxlint](https://oxc.rs) (JS plugin) | [oxlint-plugin-pulumi](./oxlint-plugin-pulumi/README.md) |
+[![CI](https://github.com/raydak-labs/eslint-plugin-pulumi/actions/workflows/ci.yml/badge.svg)](https://github.com/raydak-labs/eslint-plugin-pulumi/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/raydak-labs/eslint-plugin-pulumi)](https://github.com/raydak-labs/eslint-plugin-pulumi/releases/latest)
+[![License](https://img.shields.io/github/license/raydak-labs/eslint-plugin-pulumi)](LICENSE)
+[![ESLint plugin](https://img.shields.io/npm/v/@raydak/eslint-plugin-pulumi?label=eslint)](https://www.npmjs.com/package/@raydak/eslint-plugin-pulumi)
+[![Oxlint plugin](https://img.shields.io/npm/v/@raydak/oxlint-plugin-pulumi?label=oxlint)](https://www.npmjs.com/package/@raydak/oxlint-plugin-pulumi)
 
-## Biome
+[ESLint](eslint-plugin-pulumi/README.md) · [Oxlint](oxlint-plugin-pulumi/README.md) · [Biome](docs/biome.md) · [Contributing](CONTRIBUTING.md)
 
-There is no Biome plugin (yet). The rules need full TypeScript type information
-(is this expression a Pulumi `Output`?), and Biome plugins (GritQL and the experimental JS
-plugins) only get the syntax tree and scope information, no TypeScript types. A syntax-only version of the rules would produce false positives and misses.
+</div>
 
-Biome's own rule `nursery/noBaseToString` uses Biome's type inference, which catches some
-outputs in template literals (e.g. explicitly typed ones). In our tests it missed `pulumi.output(...)`
-results and outputs of resources from provider packages such as `@pulumi/aws`, so it is no replacement for the plugins above.
+## Why
 
-### Using the rules in a Biome project
+A Pulumi `Output` inside a template literal compiles, then puts an error message into your resource instead of the value.
 
-Keep Biome for formatting and linting, and run Oxlint next to it with only the Pulumi rules:
+- **Catches both types**: `Output` and `OutputInstance`.
+- **Fixes it for you**: prefixes the literal with `pulumi.interpolate`.
+- **Your linter**: the same rules for ESLint and for Oxlint.
+
+It is derived from [pulumi/eslint-plugin-pulumi](https://github.com/pulumi/eslint-plugin-pulumi), which is not really maintained.
+
+## Install
 
 ```sh
+npm install -D @raydak/eslint-plugin-pulumi eslint typescript-eslint
+# or for Oxlint:
 npm install -D @raydak/oxlint-plugin-pulumi oxlint typescript
 ```
 
-`.oxlintrc.json`, with Oxlint's default rules turned off so it does not overlap with Biome:
+Then configure it: [ESLint](eslint-plugin-pulumi/README.md#usage) or [Oxlint](oxlint-plugin-pulumi/README.md#usage).
 
-```json
-{
-  "categories": { "correctness": "off" },
-  "jsPlugins": ["@raydak/oxlint-plugin-pulumi"],
-  "rules": {
-    "pulumi/no-output-in-template-literal": "error",
-    "pulumi/no-output-instance-in-template-literal": "error"
-  }
-}
-```
+## Features
 
-```json
-{
-  "scripts": {
-    "lint": "biome lint && oxlint"
-  }
-}
-```
+### Rules
 
-Type errors themselves are still checked by `tsc --noEmit`, as in any Biome project.
+- **`no-output-in-template-literal`**: disallows `Output` values in template literals.
+- **`no-output-instance-in-template-literal`**: the same for `OutputInstance` values.
 
-## Test Playground
+Using Biome? There is no Biome plugin yet: [run Oxlint next to it](docs/biome.md).
 
-The subproject [test-playground](./test-playground/) contains a minimal Pulumi project setup to test the plugins
-(`pnpm lint` for ESLint, `pnpm lint:oxlint` for Oxlint).
-It depends on the local version of the plugins so a `pnpm build` is required in the plugin directories before testing it in the playground.
+## More
+
+- [Contributing](CONTRIBUTING.md): `mise run check`. Issues and PRs are welcome.
+
+---
+
+<p align="center">
+<a href="https://github.com/raydak-labs/eslint-plugin-pulumi/issues/new">Report a bug</a> · License: <a href="LICENSE">MIT</a><br>
+<sub>These plugins are not affiliated with Pulumi.</sub>
+</p>
