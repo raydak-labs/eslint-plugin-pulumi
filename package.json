@@ -5,6 +5,7 @@
     "semantic-release": "26.0.1"
   },
   "scripts": {
-    "release": "semantic-release"
+    "release": "semantic-release",
+    "check": "pnpm --filter @raydak/eslint-plugin-pulumi lint && pnpm --filter @raydak/eslint-plugin-pulumi test --run && pnpm --filter @raydak/eslint-plugin-pulumi build && pnpm --filter @raydak/oxlint-plugin-pulumi lint && pnpm --filter @raydak/oxlint-plugin-pulumi typecheck && pnpm --filter @raydak/oxlint-plugin-pulumi test --run && pnpm --filter @raydak/oxlint-plugin-pulumi build && { pnpm --filter test-playground lint || true; } && { pnpm --filter test-playground lint:oxlint || true; }"
   }
 }
