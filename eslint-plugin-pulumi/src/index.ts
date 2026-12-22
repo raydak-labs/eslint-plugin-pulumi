@@ -6,7 +6,6 @@ const pkg = JSON.parse(
 ) as { name: string; version: string };
 
 // TODO: types
-// type Plugin = Omit<ESLint.Plugin, "rules"> & { rules: Rules };
 const plugin = {
   meta: {
     name: pkg.name,
@@ -18,7 +17,6 @@ const plugin = {
   processors: {},
 };
 
-// type ConfigData = Omit<ESLint.ConfigData, "rules"> & { rules: Rules };
 type ConfigRules<TPrefix extends string> = Partial<
   Record<`${TPrefix}/${keyof typeof rules}`, "error">
 >;
