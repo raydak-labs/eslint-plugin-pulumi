@@ -20,7 +20,7 @@ Type-aware rules with an autofix to `pulumi.interpolate`.
 A Pulumi `Output` inside a template literal compiles, then puts an error message into your resource instead of the value.
 
 - **Catches both types**: `Output` and `OutputInstance`.
-- **Fixes it for you**: prefixes the literal with `pulumi.interpolate`.
+- **Fixes it for you**: prefixes the literal with `pulumi.interpolate` when the file has a `pulumi` namespace import.
 - **Your linter**: the same rules for ESLint and for Oxlint.
 
 It is derived from [pulumi/eslint-plugin-pulumi](https://github.com/pulumi/eslint-plugin-pulumi), which is not really maintained.

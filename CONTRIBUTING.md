@@ -11,4 +11,4 @@ The subproject [test-playground](test-playground/) contains a minimal Pulumi pro
 (`pnpm lint` for ESLint, `pnpm lint:oxlint` for Oxlint).
 It depends on the local version of the plugins so a `pnpm build` is required in the plugin directories before testing it in the playground.
 
-A push to `main` releases both packages, so the commit type decides the version.
+A push to `main` with releasable commits publishes both packages, and the commit types decide the version.
