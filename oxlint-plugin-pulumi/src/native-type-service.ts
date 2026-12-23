@@ -247,6 +247,11 @@ export function createNativeTypeService(
         changed.add(name);
       }
     }
+    for (const name of deleted) {
+      project.overrides.delete(name);
+    }
+    // the passed text is used even if the file was deleted from disk
+    deleted.delete(file);
     if (updateOverride(project.overrides, file, text)) {
       changed.add(file);
     }

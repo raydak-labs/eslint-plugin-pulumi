@@ -86,6 +86,22 @@ describe.each([
     expect(isOutput("unsaved.ts", MAIN)).toBe(true);
   });
 
+  it("keeps using the passed text if the file is deleted", () => {
+    const text = `${MAIN}// unsaved\n`;
+    expect(isOutput("main.ts", text)).toBe(true);
+    fs.rmSync(file("main.ts"));
+    expect(isOutput("main.ts", text)).toBe(true);
+    expect(isOutput("main.ts", MAIN)).toBe(true);
+  });
+
+  it("uses the passed text again after linting another file", () => {
+    const text = `${MAIN}// unsaved\n`;
+    expect(isOutput("main.ts", text)).toBe(true);
+    fs.rmSync(file("main.ts"));
+    service.getTypeInfo(file("dep.ts"), PULUMI + OUTPUT);
+    expect(isOutput("main.ts", text)).toBe(true);
+  });
+
   it("keeps earlier type information usable after one update", () => {
     const info = service.getTypeInfo(file("main.ts"), MAIN);
     write("dep.ts", STRING);

@@ -44,7 +44,7 @@ JS plugins (its type-aware mode, `--type-aware`, only exists for built-in rules)
 asks the TypeScript version installed in your project, using the nearest `tsconfig.json` of each linted file.
 
 - No `--type-aware` flag or `oxlint-tsgolint` is needed for this plugin.
-- `typescript` must be installed in the project (peer dependency): 5, 6, or 7.1 and later.
+- `typescript` must be installed in the project (peer dependency): 5, 6, or 7 from 7.1 on.
   TypeScript 7.0 is not supported because it has no API.
 - TypeScript 7 also needs Node.js 20.19+ or 22.12+, and Oxlint 1.98 or later. Older Oxlint versions
   reserve so much memory that starting the TypeScript compiler can fail with `spawn ENOMEM` on Linux.
