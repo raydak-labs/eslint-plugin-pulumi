@@ -86,6 +86,41 @@ describe.each([
     expect(isOutput("unsaved.ts", MAIN)).toBe(true);
   });
 
+  it("finds a missing dependency once it is created", () => {
+    fs.rmSync(file("dep.ts"));
+    expect(isOutput("main.ts", MAIN)).toBe(false);
+    write("dep.ts", PULUMI + OUTPUT);
+    expect(isOutput("main.ts", MAIN)).toBe(true);
+  });
+
+  it("finds a missing dependency of another file once it is created", () => {
+    write("dep.ts", 'export * from "./later";\n');
+    expect(isOutput("main.ts", MAIN)).toBe(false);
+    write("later.ts", PULUMI + OUTPUT);
+    expect(isOutput("main.ts", MAIN)).toBe(true);
+  });
+
+  it("uses a changed tsconfig", () => {
+    const text = MAIN.replace("./dep", "alias");
+    expect(isOutput("main.ts", text)).toBe(false);
+    const config = JSON.parse(fs.readFileSync(file("tsconfig.json"), "utf8"));
+    config.compilerOptions.paths = { alias: ["./dep.ts"] };
+    write("tsconfig.json", JSON.stringify(config));
+    expect(isOutput("main.ts", text)).toBe(true);
+  });
+
+  it("uses a tsconfig which is created later", () => {
+    const text = MAIN.replace("./dep", "alias");
+    fs.mkdirSync(file("nested"));
+    write("nested/dep.ts", PULUMI + OUTPUT);
+    write("nested/main.ts", text);
+    expect(isOutput("nested/main.ts", text)).toBe(false);
+    const config = JSON.parse(fs.readFileSync(file("tsconfig.json"), "utf8"));
+    config.compilerOptions.paths = { alias: ["./dep.ts"] };
+    write("nested/tsconfig.json", JSON.stringify(config));
+    expect(isOutput("nested/main.ts", text)).toBe(true);
+  });
+
   it("keeps using the passed text if the file is deleted", () => {
     const text = `${MAIN}// unsaved\n`;
     expect(isOutput("main.ts", text)).toBe(true);

@@ -11,6 +11,12 @@ import type {
   Symbol as TsSymbol,
 } from "@typescript/native/sync";
 import {
+  CreatedFiles,
+  findConfig,
+  getModified,
+  isInNodeModules,
+} from "./project-files.js";
+import {
   findNode,
   PULUMI_PACKAGE_PATH,
   type TypeInfo,
@@ -25,7 +31,7 @@ import {
  * - The file being linted is always taken from the source text Oxlint passes in, so
  *   positions match even while fixes are applied or in the editor before saving.
  * - Project files are re-checked on disk via their mtime, so long-running processes
- *   (e.g. the Oxc language server) see changes in other files.
+ *   (e.g. the Oxc language server) see changes in other files, new files and the tsconfig.
  *
  * `@typescript/native` is a development-only alias of `typescript@7` used for its types.
  */
@@ -49,6 +55,8 @@ type Overrides = Map<
 type LintedProject = {
   id: SyntheticProjectId;
   config: ParsedConfig;
+  configModified: number | undefined;
+  createdFiles: CreatedFiles;
   rootFileNames: Set<string>;
   snapshot: Snapshot;
   /** still used by the other rule if a file changed while both rules lint the same file */
@@ -92,39 +100,11 @@ function readFile(fileName: string): string | undefined {
   }
 }
 
-function getModified(fileName: string): number | undefined {
-  return fs.statSync(fileName, { throwIfNoEntry: false })?.mtimeMs;
-}
-
-function findConfig(fileName: string): string | undefined {
-  let directory = path.dirname(fileName);
-  for (;;) {
-    const config = path.join(directory, "tsconfig.json");
-    if (fs.existsSync(config)) {
-      return config;
-    }
-    const parent = path.dirname(directory);
-    if (parent === directory) {
-      return undefined;
-    }
-    directory = parent;
-  }
-}
-
 export function createNativeTypeService(
   packageName = "typescript",
 ): TypeService {
   const { api, ast, fs: apiFs, sync } = loadTypeScript(packageName);
   const projects = new Map<string | undefined, LintedProject | undefined>();
-  const configForDirectory = new Map<string, string | undefined>();
-
-  function getConfig(fileName: string) {
-    const directory = path.dirname(fileName);
-    if (!configForDirectory.has(directory)) {
-      configForDirectory.set(directory, findConfig(fileName));
-    }
-    return configForDirectory.get(directory);
-  }
 
   function parseConfig(configPath: string | undefined): ParsedConfig {
     if (configPath === undefined) {
@@ -144,7 +124,6 @@ export function createNativeTypeService(
     return { compilerOptions: options, fileNames, projectReferences };
   }
 
-  /** Files outside of `node_modules`, dependencies don't change while linting. */
   function trackFiles(project: LintedProject) {
     const names = project.snapshot.getProgram(project.id)?.getSourceFileNames();
     for (const name of names ?? []) {
@@ -152,8 +131,9 @@ export function createNativeTypeService(
       if (
         path.isAbsolute(name) &&
         !project.modified.has(file) &&
-        !file.includes(`${path.sep}node_modules${path.sep}`)
+        !isInNodeModules(file)
       ) {
+        project.createdFiles.track(file);
         project.modified.set(file, getModified(file));
       }
     }
@@ -163,11 +143,13 @@ export function createNativeTypeService(
     configPath: string | undefined,
     file: string,
     text: string,
+    replaced?: LintedProject,
   ): LintedProject {
+    const configModified = configPath ? getModified(configPath) : undefined;
     const config = parseConfig(configPath);
     const rootFileNames = new Set(config.fileNames.map((f) => path.resolve(f)));
     rootFileNames.add(file);
-    const overrides: Overrides = new Map();
+    const overrides: Overrides = replaced?.overrides ?? new Map();
     updateOverride(overrides, file, text);
 
     const snapshot = api.createSnapshot({
@@ -177,11 +159,15 @@ export function createNativeTypeService(
     const project: LintedProject = {
       id: snapshot.operation.createdPrograms[0].id,
       config,
+      configModified,
+      createdFiles: new CreatedFiles(),
       rootFileNames,
       snapshot,
+      previousSnapshot: replaced?.snapshot,
       modified: new Map(),
       overrides,
     };
+    replaced?.previousSnapshot?.dispose();
     trackFiles(project);
     return project;
   }
@@ -221,7 +207,7 @@ export function createNativeTypeService(
 
   function updateProject(project: LintedProject, file: string, text: string) {
     const changed = new Set<string>();
-    const created = new Set<string>();
+    const created = new Set(project.createdFiles.take());
     const deleted = new Set<string>();
     for (const [name, before] of project.modified) {
       const now = getModified(name);
@@ -291,12 +277,15 @@ export function createNativeTypeService(
 
   function getTypeInfo(fileName: string, text: string): TypeInfo | undefined {
     const file = path.resolve(fileName);
-    const configPath = getConfig(file);
+    const configPath = findConfig(file);
     let project = projects.get(configPath);
-    if (project) {
+    if (
+      project &&
+      (!configPath || getModified(configPath) === project.configModified)
+    ) {
       updateProject(project, file, text);
     } else {
-      project = createProject(configPath, file, text);
+      project = createProject(configPath, file, text, project);
       projects.set(configPath, project);
     }
 

@@ -1,6 +1,11 @@
-import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import {
+  CreatedFiles,
+  findConfig,
+  getModified,
+  isInNodeModules,
+} from "./project-files.js";
 import {
   findNode,
   PULUMI_PACKAGE_PATH,
@@ -15,36 +20,30 @@ import {
  * - The file being linted is always taken from the source text Oxlint passes in, so
  *   positions match even while fixes are applied or in the editor before saving.
  * - Project files are re-checked on disk via their mtime, so long-running processes
- *   (e.g. the Oxc language server) see changes in other files.
+ *   (e.g. the Oxc language server) see changes in other files, new files and the tsconfig.
  */
 
+type Overrides = Map<string, { text: string; version: number }>;
+
 type Project = {
+  configModified: number | undefined;
+  createdFiles: CreatedFiles;
   service: ts.LanguageService;
   rootFileNames: Set<string>;
   /** in-memory content (from Oxlint) for linted files */
-  overrides: Map<string, { text: string; version: number }>;
+  overrides: Overrides;
+  /** changes the version of all project files, so that their imports are resolved again */
+  invalidateImports(): void;
 };
 
-const NO_CONFIG = "<no tsconfig>";
-
-const projects = new Map<string, Project | undefined>();
-const configForDirectory = new Map<string, string>();
+const projects = new Map<string | undefined, Project | undefined>();
 
 const normalize = (fileName: string) => path.resolve(fileName);
 
-function findConfig(fileName: string): string {
-  const directory = path.dirname(fileName);
-  let config = configForDirectory.get(directory);
-  if (config === undefined) {
-    config =
-      ts.findConfigFile(directory, (f) => ts.sys.fileExists(f)) ?? NO_CONFIG;
-    configForDirectory.set(directory, config);
-  }
-  return config;
-}
-
-function parseConfig(configPath: string): ts.ParsedCommandLine | undefined {
-  if (configPath === NO_CONFIG) {
+function parseConfig(
+  configPath: string | undefined,
+): ts.ParsedCommandLine | undefined {
+  if (configPath === undefined) {
     return {
       options: {
         ...ts.getDefaultCompilerOptions(),
@@ -70,18 +69,18 @@ function parseConfig(configPath: string): ts.ParsedCommandLine | undefined {
   );
 }
 
-function isInNodeModules(fileName: string) {
-  return fileName.includes(`${path.sep}node_modules${path.sep}`);
-}
-
-function createProject(configPath: string): Project | undefined {
+function createProject(
+  configPath: string | undefined,
+  overrides: Overrides,
+): Project | undefined {
+  const configModified = configPath ? getModified(configPath) : undefined;
   const parsed = parseConfig(configPath);
   if (!parsed) {
     return undefined;
   }
 
   const rootFileNames = new Set(parsed.fileNames.map(normalize));
-  const overrides = new Map<string, { text: string; version: number }>();
+  let importsVersion = 0;
   const defaultLibFileName = ts.getDefaultLibFilePath(parsed.options);
   const libDirectory = path.dirname(defaultLibFileName);
 
@@ -89,23 +88,19 @@ function createProject(configPath: string): Project | undefined {
     getCompilationSettings: () => parsed.options,
     getProjectReferences: () => parsed.projectReferences,
     getCurrentDirectory: () =>
-      configPath === NO_CONFIG ? process.cwd() : path.dirname(configPath),
+      configPath === undefined ? process.cwd() : path.dirname(configPath),
     getDefaultLibFileName: () => defaultLibFileName,
     getScriptFileNames: () => [...rootFileNames],
     getScriptVersion: (fileName) => {
       const override = overrides.get(normalize(fileName));
       if (override) {
-        return `o${override.version}`;
+        return `o${override.version}-${importsVersion}`;
       }
       // dependencies and the TypeScript lib don't change while linting
       if (isInNodeModules(fileName) || fileName.startsWith(libDirectory)) {
         return "0";
       }
-      try {
-        return `${fs.statSync(fileName).mtimeMs}`;
-      } catch {
-        return "missing";
-      }
+      return `${getModified(fileName) ?? "missing"}-${importsVersion}`;
     },
     getScriptSnapshot: (fileName) => {
       const override = overrides.get(normalize(fileName));
@@ -127,6 +122,11 @@ function createProject(configPath: string): Project | undefined {
   };
 
   return {
+    configModified,
+    createdFiles: new CreatedFiles(),
+    invalidateImports: () => {
+      importsVersion++;
+    },
     service: ts.createLanguageService(host, ts.createDocumentRegistry()),
     rootFileNames,
     overrides,
@@ -138,8 +138,11 @@ function getTypeInfo(fileName: string, text: string): TypeInfo | undefined {
   const configPath = findConfig(file);
 
   let project = projects.get(configPath);
-  if (!projects.has(configPath)) {
-    project = createProject(configPath);
+  if (
+    !projects.has(configPath) ||
+    (configPath && getModified(configPath) !== project?.configModified)
+  ) {
+    project = createProject(configPath, project?.overrides ?? new Map());
     projects.set(configPath, project);
   }
   if (!project) {
@@ -157,7 +160,17 @@ function getTypeInfo(fileName: string, text: string): TypeInfo | undefined {
     });
   }
 
+  if (project.createdFiles.take().length > 0) {
+    project.invalidateImports();
+  }
+
   const program = project.service.getProgram();
+  for (const { fileName: name } of program?.getSourceFiles() ?? []) {
+    const projectFile = normalize(name);
+    if (!isInNodeModules(projectFile)) {
+      project.createdFiles.track(projectFile);
+    }
+  }
   const sourceFile = program?.getSourceFile(file);
   if (!program || !sourceFile) {
     return undefined;
