@@ -1,7 +1,7 @@
 {
   "name": "test-playground",
   "version": "1.0.0",
-  "description": "Example repository deonstrating the usage of @raydak/eslint-plugin-pulumi",
+  "description": "Example repository demonstrating the usage of @raydak/eslint-plugin-pulumi",
   "private": true,
   "type": "module",
   "main": "src/index.ts",
