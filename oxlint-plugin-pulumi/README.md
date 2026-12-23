@@ -41,16 +41,21 @@ Enable both rules: depending on the type, TypeScript reports a Pulumi output as
 
 Both rules need TypeScript type information. Oxlint does not pass type information to
 JS plugins (its type-aware mode, `--type-aware`, only exists for built-in rules), so this plugin
-creates its own TypeScript language service from the nearest `tsconfig.json` of each linted file.
+asks the TypeScript version installed in your project, using the nearest `tsconfig.json` of each linted file.
 
 - No `--type-aware` flag or `oxlint-tsgolint` is needed for this plugin.
-- `typescript` must be installed in the project (peer dependency).
+- `typescript` must be installed in the project (peer dependency): 5, 6, or 7.1 and later.
+  TypeScript 7.0 is not supported because it has no API.
+- TypeScript 7 also needs Node.js 20.19+ or 22.12+, and Oxlint 1.98 or later. Older Oxlint versions
+  reserve so much memory that starting the TypeScript compiler can fail with `spawn ENOMEM` on Linux.
+- `@pulumi/pulumi` itself still declares `typescript <7` as an optional peer dependency, so npm only
+  installs it next to TypeScript 7 with `--legacy-peer-deps`.
 - The first file with a template literal pays for building the TypeScript program. For a project
   using `@pulumi/aws` that takes a few seconds, about as long as the ESLint plugin needs.
 - Files not included in a `tsconfig.json` are still checked, using that tsconfig's compiler options.
 
 > Oxlint JS plugins are still marked as experimental by Oxlint. This plugin is tested with
-> Oxlint `1.97`.
+> Oxlint `1.98` and TypeScript 6 and 7.1.
 
 ### Alternative without this plugin
 
