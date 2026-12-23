@@ -1,10 +1,6 @@
 import type { Context, ESTree, Rule, Visitor } from "@oxlint/plugins";
-import {
-  findTsNode,
-  getTypeInfo,
-  isPulumiNamespaceInScope,
-  isPulumiType,
-} from "../type-service.js";
+import type { TypeInfo } from "../type-info.js";
+import { getTypeInfo } from "../type-service.js";
 
 type TemplateLiteralRuleOptions = {
   description: string;
@@ -36,7 +32,7 @@ export function createTemplateLiteralRule({
       if (!context.sourceCode.text.includes("`")) {
         return {};
       }
-      let typeInfo: ReturnType<typeof getTypeInfo> | null = null;
+      let typeInfo: TypeInfo | undefined;
 
       return {
         TemplateLiteral(node: ESTree.TemplateLiteral) {
@@ -51,23 +47,15 @@ export function createTemplateLiteralRule({
           if (!typeInfo) {
             return;
           }
-          const { checker, sourceFile } = typeInfo;
+          const types = typeInfo;
 
-          const hasMatchingExpression = node.expressions.some((expression) => {
-            const [start, end] = expression.range;
-            const tsNode = findTsNode(sourceFile, start, end);
-            if (!tsNode) {
-              return false;
-            }
-            return isPulumiType(checker.getTypeAtLocation(tsNode), typeName);
-          });
+          const hasMatchingExpression = node.expressions.some((expression) =>
+            types.isPulumiType(...expression.range, typeName),
+          );
 
           if (hasMatchingExpression) {
             // only fix if `pulumi` refers to the Pulumi import here (it may be missing or shadowed)
-            const templateNode = findTsNode(sourceFile, ...node.range);
-            const canFix =
-              templateNode !== undefined &&
-              isPulumiNamespaceInScope(checker, templateNode);
+            const canFix = types.isPulumiNamespaceInScope(...node.range);
             context.report({
               node,
               messageId: typeName,

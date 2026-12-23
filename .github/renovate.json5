@@ -21,11 +21,15 @@
       matchUpdateTypes: ["major"],
       enabled: false,
     },
-    // typescript-eslint@8 supports <6.1.0 and oxlint-plugin-pulumi relies on
-    // the JS TypeScript LanguageService API, which is removed in TS 7.
+    // typescript-eslint@8 supports <6.1.0.
     {
       matchPackageNames: ["typescript"],
       allowedVersions: "<7",
+    },
+    // Alias of typescript@7 to test oxlint-plugin-pulumi with it.
+    {
+      matchDepNames: ["@typescript/native"],
+      allowedVersions: ">=7.1 <8",
     },
   ],
 }
