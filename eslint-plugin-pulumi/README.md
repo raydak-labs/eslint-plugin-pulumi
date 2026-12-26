@@ -46,7 +46,8 @@ import eslintPluginPulumi from "@raydak/eslint-plugin-pulumi";
 
 export default defineConfig(
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    extends: [eslintPluginPulumi.configs.recommended],
     languageOptions: {
       // configure the parser explicitly
       parser: tseslint.parser,
@@ -56,6 +57,5 @@ export default defineConfig(
       },
     },
   },
-  eslintPluginPulumi.configs.recommended,
 );
 ```

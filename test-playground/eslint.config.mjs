@@ -5,7 +5,8 @@ import raydakPluginPulumi from "@raydak/eslint-plugin-pulumi";
 
 export default defineConfig(
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    extends: [raydakPluginPulumi.configs.recommended],
     languageOptions: {
       // configure the parser explicitly or e.g. by using the plugin, see below
       parser: tseslint.parser,
@@ -15,7 +16,6 @@ export default defineConfig(
       },
     },
   },
-  raydakPluginPulumi.configs.recommended,
   {
     ignores: ["dist/**", "*.mjs"],
   },
