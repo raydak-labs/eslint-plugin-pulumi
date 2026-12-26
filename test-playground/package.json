@@ -10,8 +10,8 @@
     "lint:oxlint": "oxlint src"
   },
   "dependencies": {
-    "@pulumi/aws": "7.55.0",
-    "@pulumi/pulumi": "3.278.0"
+    "@pulumi/aws": "7.58.0",
+    "@pulumi/pulumi": "3.283.0"
   },
   "devDependencies": {
     "@pulumi/eslint-plugin": "0.3.1",

@@ -12,7 +12,7 @@
   "author": "raydak",
   "license": "MIT",
   "dependencies": {
-    "@oxlint/plugins": "1.97.0"
+    "@oxlint/plugins": "1.99.0"
   },
   "peerDependencies": {
     "oxlint": ">=1.97.0",
