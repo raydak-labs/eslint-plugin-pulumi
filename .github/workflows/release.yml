@@ -24,11 +24,11 @@ jobs:
         with:
           persist-credentials: false # semantic-release pushes with GITHUB_TOKEN
 
-      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 12.25.1
 
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           package-manager-cache: false # no cache restore in a publishing job
           node-version: lts/* # Node 26. Trusted publishing fails on Node 22.
