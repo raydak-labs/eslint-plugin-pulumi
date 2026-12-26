@@ -22,12 +22,12 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@pulumi/pulumi": "3.278.0",
+    "@pulumi/pulumi": "3.283.0",
     "@tsconfig/node-lts": "26.0.1",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
     "oxlint": "1.98.0",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.11",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   },
