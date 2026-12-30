@@ -59,3 +59,27 @@ export default defineConfig(
   },
 );
 ```
+
+### TypeScript 7.1 (experimental)
+
+By default, typescript-eslint gets type information from TypeScript 6 or older. Since version 8.78 it can
+use TypeScript 7.1 instead, and the rules of this plugin work with it. TypeScript 6.0 must stay installed as
+`typescript`, and Node.js 20.19+ or 22.12+ is needed:
+
+```sh
+npm install -D typescript-eslint@8 typescript@6.0 @typescript/native@npm:typescript@7.1
+# or pnpm add -D typescript-eslint@8 typescript@6.0 @typescript/native@npm:typescript@7.1
+```
+
+```js
+parserOptions: {
+  projectService: { EXPERIMENTAL_backend: "tsgo" },
+},
+```
+
+With both packages installed, the `tsc` command runs TypeScript 7.1. To run TypeScript 6 instead, use
+`node node_modules/typescript/bin/tsc`.
+
+The option may be renamed in any typescript-eslint release, and some options such as `allowDefaultProject`
+don't work with it yet. See [their announcement](https://typescript-eslint.io/blog/native-typescript-backends)
+for details.
