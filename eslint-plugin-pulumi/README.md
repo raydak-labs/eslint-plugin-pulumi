@@ -77,6 +77,9 @@ parserOptions: {
 },
 ```
 
+With both packages installed, the `tsc` command runs TypeScript 7.1. To run TypeScript 6 instead, use
+`node node_modules/typescript/bin/tsc`.
+
 The option may be renamed in any typescript-eslint release, and some options such as `allowDefaultProject`
 don't work with it yet. See [their announcement](https://typescript-eslint.io/blog/native-typescript-backends)
 for details.
