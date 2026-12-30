@@ -44,18 +44,20 @@ import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
 import eslintPluginPulumi from "@raydak/eslint-plugin-pulumi";
 
-export default defineConfig({
-  files: ["**/*.{ts,tsx,mts,cts}"],
-  extends: [eslintPluginPulumi.configs.recommended],
-  languageOptions: {
-    // configure the parser explicitly
-    parser: tseslint.parser,
-    // required for pulumi eslint rules as it requires type information
-    parserOptions: {
-      projectService: true,
+export default defineConfig(
+  {
+    files: ["**/*.{ts,tsx,mts,cts}"],
+    extends: [eslintPluginPulumi.configs.recommended],
+    languageOptions: {
+      // configure the parser explicitly
+      parser: tseslint.parser,
+      // required for pulumi eslint rules as it requires type information
+      parserOptions: {
+        projectService: true,
+      },
     },
   },
-});
+);
 ```
 
 ### TypeScript 7.1 (experimental)
