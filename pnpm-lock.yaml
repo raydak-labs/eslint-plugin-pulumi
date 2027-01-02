@@ -28,8 +28,8 @@ importers:
         specifier: 10.0.1
         version: 10.0.1(eslint@10.17.0(supports-color@7.2.0))
       '@pulumi/pulumi':
-        specifier: 3.283.0
-        version: 3.283.0(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: 3.284.0
+        version: 3.284.0(supports-color@7.2.0)(typescript@6.0.3)
       '@tsconfig/node-lts':
         specifier: 26.0.1
         version: 26.0.1
@@ -46,8 +46,8 @@ importers:
         specifier: 18.6.0
         version: 18.6.0(eslint@10.17.0(supports-color@7.2.0))(typescript@6.0.3)
       tsdown:
-        specifier: 0.23.12
-        version: 0.23.12(typescript@6.0.3)
+        specifier: 0.23.13
+        version: 0.23.13(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -65,8 +65,8 @@ importers:
         version: 1.99.0
     devDependencies:
       '@pulumi/pulumi':
-        specifier: 3.283.0
-        version: 3.283.0(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: 3.284.0
+        version: 3.284.0(supports-color@7.2.0)(typescript@6.0.3)
       '@tsconfig/node-lts':
         specifier: 26.0.1
         version: 26.0.1
@@ -80,8 +80,8 @@ importers:
         specifier: 1.99.0
         version: 1.99.0
       tsdown:
-        specifier: 0.23.12
-        version: 0.23.12(typescript@6.0.3)
+        specifier: 0.23.13
+        version: 0.23.13(typescript@6.0.3)
       typescript:
         specifier: 6.0.3
         version: 6.0.3
@@ -773,6 +773,18 @@ packages:
 
   '@pulumi/pulumi@3.283.0':
     resolution: {integrity: sha512-AZZvc4MjSS2YoMpROdXl8nt5qYaFzZ39IMLMXMD5srLivckuS2LgQUIysgfqDs1t1scgtDRHGaAjLfvt3ZslXw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      ts-node: '>= 7.0.1 < 12'
+      typescript: '>= 3.8.3 < 7'
+    peerDependenciesMeta:
+      ts-node:
+        optional: true
+      typescript:
+        optional: true
+
+  '@pulumi/pulumi@3.284.0':
+    resolution: {integrity: sha512-1T1qQO7gMeWGeMhV81EB9h92NYoHfgEGDT96f1SZ5Hwfp2mE7aeMQ0Kpv7sEfyABQu2Gc0YY9ANMJW3vcX761g==}
     engines: {node: '>=22'}
     peerDependencies:
       ts-node: '>= 7.0.1 < 12'
@@ -2668,14 +2680,14 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
-  tsdown@0.23.12:
-    resolution: {integrity: sha512-WTzOcIIaQJtrJEgclNUz9pIzBrUZOtb5qjX+0cK+WibMETdwd5GybihvTJkWpqRwtRYB1E6vBs8jCCowKCMCIQ==}
+  tsdown@0.23.13:
+    resolution: {integrity: sha512-7xwZtXbEtvHYRJw72asmg1y3Z4Yv+4g6j6ASt4lfudkyHYOBAXno7AgXxVZZtDV1VP2AesKEKpBsi3UE3rUgrg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.12
-      '@tsdown/exe': 0.23.12
+      '@tsdown/css': 0.23.13
+      '@tsdown/exe': 0.23.13
       '@vitejs/devtools': '*'
       publint: ^0.3.8
       tsx: '*'
@@ -3490,6 +3502,37 @@ snapshots:
       - tsrs
 
   '@pulumi/pulumi@3.283.0(supports-color@7.2.0)(typescript@6.0.3)':
+    dependencies:
+      '@grpc/grpc-js': 1.14.4
+      '@logdna/tail-file': 2.2.0
+      '@opentelemetry/api': 1.9.0
+      '@opentelemetry/core': 2.11.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/exporter-trace-otlp-grpc': 0.220.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/exporter-zipkin': 2.11.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/instrumentation': 0.220.0(@opentelemetry/api@1.9.0)(supports-color@7.2.0)
+      '@opentelemetry/instrumentation-grpc': 0.220.0(@opentelemetry/api@1.9.0)(supports-color@7.2.0)
+      '@opentelemetry/resources': 2.11.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/sdk-trace-base': 2.11.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/sdk-trace-node': 2.11.0(@opentelemetry/api@1.9.0)
+      '@opentelemetry/semantic-conventions': 1.43.0
+      '@types/google-protobuf': 3.15.12
+      '@types/semver': 7.7.1
+      execa: 5.1.1
+      google-protobuf: 3.21.4
+      ini: 2.0.0
+      js-yaml: 4.3.2
+      minimist: 1.2.8
+      normalize-package-data: 6.0.2
+      require-from-string: 2.0.2
+      semver: 7.7.3
+      source-map-support: 0.5.21
+      upath: 1.2.0
+    optionalDependencies:
+      typescript: 6.0.3
+    transitivePeerDependencies:
+      - supports-color
+
+  '@pulumi/pulumi@3.284.0(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
       '@grpc/grpc-js': 1.14.4
       '@logdna/tail-file': 2.2.0
@@ -5295,7 +5338,7 @@ snapshots:
     dependencies:
       typescript: 6.0.3
 
-  tsdown@0.23.12(typescript@6.0.3):
+  tsdown@0.23.13(typescript@6.0.3):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
