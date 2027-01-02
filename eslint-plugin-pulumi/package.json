@@ -22,13 +22,13 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@pulumi/pulumi": "3.283.0",
+    "@pulumi/pulumi": "3.284.0",
     "@tsconfig/node-lts": "26.0.1",
     "@types/node": "26.6.12",
     "@typescript-eslint/rule-tester": "8.77.0",
     "eslint-plugin-eslint-plugin": "7.6.2",
     "eslint-plugin-n": "18.6.0",
-    "tsdown": "0.23.12",
+    "tsdown": "0.23.13",
     "typescript": "6.0.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"
